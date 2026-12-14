@@ -1,3 +1,47 @@
+# keyframe-first-frame — Lock the Pose, Let the Model Animate
+
+> If the motion won't land, freeze it in a photo first.
+
+An agent skill for AI video generation. When a text-to-video or image-to-video model keeps missing the intended action, stop re-rolling prompts. Break the motion into keyframe stills, lock each pose in an image, and let the video model handle only the transition between frames.
+
+**Core idea: poses belong to images; text only describes the transition.**
+
+## Why
+
+Pose descriptions in text are inherently ambiguous — "turn and look back" means something different to every model. Common failures: wrong turn angle, wrong hand gesture, smeared jump poses, drifting dance moves. A still image pins the pose down exactly.
+
+## When to use it
+
+- The same action has failed 2+ generations
+- The action has a clear peak pose: jump apex, turn-and-look-back, heart gesture, sword swing, dance freeze
+- You want to reproduce a specific move from a reference video
+- Multi-segment long videos where segment seams don't match
+
+Skip it for simple motions models already handle well (walking, blinking, smiling) — generate those directly.
+
+## How it works
+
+1. **Split into keyframes** — start / peak / end (three frames; five for complex moves). The peak frame matters most.
+2. **Make the keyframe images** — frames extracted from a reference video (most accurate) > generated freeze-frame stills > user-supplied photos.
+3. **Animate from the first frame** — use the start frame as the first frame; the prompt describes only the transition. With first+last-frame models, pass start + peak and animate half the motion per segment.
+4. **Stitch segments** — join segments on the same shared keyframe image with FFmpeg; redo only the segment that fails.
+
+## Quick start
+
+Drop this folder into your agent's skills directory (e.g. Muse: `~/workspace/custom-skills/`), and the agent follows the workflow in [SKILL.md](SKILL.md). Or paste `SKILL.md` into any AI assistant as an operating manual.
+
+Full workflow, prompt templates, and failure checklist: [SKILL.md](SKILL.md). Worked example: [examples/转身回眸.md](examples/转身回眸.md).
+
+## Maintainer
+
+Maintained by Rick Chen ([@cytliu](https://github.com/cytliu)). Proposed by a community member on 2026-12-11 and built into a reusable skill the same day; also listed on Agensi.io.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+---
+
 # 关键帧首帧锁动作（keyframe-first-frame）
 
 > 动作不到位，就给照片定格。
